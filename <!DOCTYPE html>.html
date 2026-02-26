@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>MIRA · Foco e Estudo</title>
+    <!-- Fonte Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* ============================================================================
+           CSS – Identidade MIRA (Versão Responsiva Completa)
+        ============================================================================ */
+        :root {
+            --bg-app: #09090b;
+            --bg-sidebar: #121214;
+            --bg-panel: #18181b;
+            --bg-hover: #27272a;
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #a1a1aa;
+            
+            --accent: #8b5cf6;         
+            --accent-hover: #7c3aed;
+            --accent-light: rgba(139, 92, 246, 0.15);
+            
+            --easy-bg: #10b981;
+            --medium-bg: #f59e0b;
+            --hard-bg: #ef4444;
+
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* --- TOASTS --- */
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background-color: var(--easy-bg); color: white; padding: 1rem 1.5rem; border-radius: 8px; font-weight: 500; display: flex; align-items: center; gap: 0.75rem; box-shadow: 0 10px 25px rgba(0,0,0,0.5); animation: slideInRight 0.3s ease forwards; }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { to { opacity: 0; transform: translateX(100%); } }
+
+        /* --- LAYOUT & SIDEBAR RESPONSIVA --- */
+        .app-layout { display: flex; width: 100%; height: 100%; position: relative; }
+        
+        .sidebar {
+            width: 300px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+            overflow: hidden;
+            position: relative;
+            z-index: 100;
+        }
+        
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+        
+        .sidebar-inner {
+            width: 300px;
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        /* Overlay para mobile quando sidebar está aberta */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(2px);
+            z-index: 90;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        .brand { display: flex; align-items: center; gap: 0.5rem; font-size: 1.5rem; font-weight: 700; margin-bottom: 2rem; padding: 0 0.5rem; color: var(--text-primary); }
+        .brand i { color: var(--accent); width: 28px; height: 28px; }
+
+        .nav-section { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 1.5rem; }
+        .nav-section-title { font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 0.5rem; padding: 0 0.5rem; font-weight: 600; }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.75rem; border-radius: 8px;
+            color: var(--text-secondary); cursor: pointer; transition: 0.2s ease; font-size: 0.95rem; border: none; background: transparent; width: 100%; text-align: left; position: relative;
+        }
+        .nav-item:hover { background-color: rgba(255,255,255,0.05); color: var(--text-primary); }
+        .nav-item.active { background-color: var(--accent-light); color: var(--accent); font-weight: 500; }
+        .nav-item i.icon-main { width: 18px; height: 18px; flex-shrink: 0; }
+        .nav-item .item-text { flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .item-actions { display: none; gap: 0.25rem; }
+        .nav-item:hover .item-actions, .folder-header:hover .item-actions { display: flex; }
+        .action-btn { background: none; border: none; color: var(--text-secondary); cursor: pointer; padding: 0.2rem; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+        .action-btn:hover { background-color: rgba(255,255,255,0.1); color: var(--text-primary); }
+        .action-btn.delete:hover { color: var(--hard-bg); }
+        .action-btn i { width: 14px; height: 14px; }
+
+        .folder-group { margin-bottom: 0.25rem; }
+        .folder-header { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.75rem; border-radius: 8px; color: var(--text-primary); cursor: pointer; font-size: 0.95rem; font-weight: 500; transition: 0.2s ease; }
+        .folder-header:hover { background-color: rgba(255,255,255,0.05); }
+        .folder-header .folder-info { display: flex; align-items: center; gap: 0.75rem; flex-grow: 1; overflow: hidden; }
+        .folder-header .folder-info span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .folder-header i.chevron { transition: transform 0.3s ease; width: 16px; height: 16px; color: var(--text-secondary); margin-left: 0.5rem; }
+        .folder-group.open .folder-header i.chevron { transform: rotate(180deg); }
+        .folder-content { display: none; flex-direction: column; padding-left: 1.5rem; margin-top: 0.25rem; gap: 0.25rem; }
+        .folder-group.open .folder-content { display: flex; }
+
+        .sidebar-decks { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; }
+        .sidebar-decks::-webkit-scrollbar { width: 4px; }
+        .sidebar-decks::-webkit-scrollbar-thumb { background: var(--bg-hover); border-radius: 4px; }
+        .sidebar-footer { margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.05); }
+
+        /* --- CONTENT AREA --- */
+        .content-area { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; width: 100%; }
+        .top-bar { height: 60px; display: flex; align-items: center; padding: 0 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); background-color: var(--bg-app); }
+        .btn-icon { background: transparent; border: none; color: var(--text-secondary); cursor: pointer; padding: 0.5rem; border-radius: 8px; transition: 0.2s ease; display: flex; }
+        .btn-icon:hover { background-color: var(--bg-hover); color: var(--text-primary); }
+
+        .main-content { 
+            flex-grow: 1; 
+            overflow-y: auto; 
+            padding: 1.5rem; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+        }
+
+        /* --- VIEWS & UI --- */
+        .view { display: none; width: 100%; max-width: 900px; animation: fadeIn 0.3s ease; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .view-header { margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem; }
+        .view-title { font-size: 1.5rem; font-weight: 600; color: var(--text-primary); }
+        .view-subtitle { color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.25rem; }
+
+        /* --- SESSION SETUP PANEL --- */
+        .session-setup-panel {
+            background-color: var(--bg-panel);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .setup-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .setup-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .setup-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            display: block;
+            font-weight: 500;
+        }
+
+        .scope-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .scope-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .scope-option input[type="radio"] {
+            accent-color: var(--accent);
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .scope-option label {
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .scope-select, .quantity-select {
+            width: 100%;
+            background-color: var(--bg-app);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+        }
+
+        .quantity-range-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .quantity-range {
+            flex: 1;
+            min-width: 200px;
+            height: 6px;
+            -webkit-appearance: none;
+            background: linear-gradient(to right, var(--easy-bg), var(--medium-bg), var(--hard-bg));
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .quantity-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .quantity-value {
+            background-color: var(--accent-light);
+            color: var(--accent);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .btn-start-session {
+            width: 100%;
+            background-color: var(--accent);
+            color: white;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-start-session:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-start-session:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* --- STUDY SESSION ENHANCEMENTS --- */
+        .study-progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: var(--bg-hover);
+            border-radius: 4px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--easy-bg), var(--accent));
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .study-stats-mini {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            background-color: var(--bg-panel);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .time-estimate {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .difficulty-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .difficulty-stars {
+            display: flex;
+            gap: 0.2rem;
+        }
+
+        .star-filled {
+            color: var(--medium-bg);
+            fill: var(--medium-bg);
+        }
+
+        .star-empty {
+            color: var(--text-secondary);
+        }
+
+        .recent-history {
+            display: flex;
+            gap: 0.3rem;
+            align-items: center;
+        }
+
+        .rating-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .rating-dot.easy { background-color: var(--easy-bg); }
+        .rating-dot.medium { background-color: var(--medium-bg); }
+        .rating-dot.hard { background-color: var(--hard-bg); }
+
+        .avg-response-time {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .btn-skip {
+            background-color: transparent;
+            border: 1px solid var(--text-secondary);
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .btn-skip:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* --- FORMULÁRIOS --- */
+        .form-group { margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+        .form-group label { font-size: 0.9rem; color: var(--text-secondary); font-weight: 500; }
+        .form-control { background-color: var(--bg-panel); border: 1px solid rgba(255,255,255,0.1); color: var(--text-primary); padding: 0.8rem 1rem; border-radius: 8px; font-size: 1rem; font-family: inherit; transition: border 0.2s; width: 100%; }
+        .form-control:focus { outline: none; border-color: var(--accent); background-color: rgba(255,255,255,0.02); }
+
+        /* --- IMAGE OCCLUSION BUILDER --- */
+        .image-editor-container { margin-top: 1rem; display: none; flex-direction: column; gap: 1rem; background: var(--bg-panel); padding: 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); }
+        .editor-controls { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        .color-picker { width: 40px; height: 40px; padding: 0; border: none; border-radius: 8px; cursor: pointer; background: transparent; }
+        
+        .image-wrapper { position: relative; display: inline-block; max-width: 100%; user-select: none; border-radius: 4px; overflow: hidden; cursor: crosshair; touch-action: none; }
+        .image-wrapper img { max-width: 100%; display: block; max-height: 400px; object-fit: contain; pointer-events: none; }
+        .occlusion-box { position: absolute; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+        .drawing-box { position: absolute; border: 2px dashed rgba(255,255,255,0.8); background-color: rgba(139, 92, 246, 0.5); }
+
+        /* --- FLASHCARDS & ESTUDO --- */
+        .study-container { display: flex; flex-direction: column; align-items: center; width: 100%; }
+        .flashcard-wrapper { perspective: 2000px; width: 100%; max-width: 700px; min-height: 350px; margin-bottom: 2rem; cursor: pointer; }
+        .flashcard { width: 100%; height: 100%; min-height: 350px; position: relative; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
+        .flashcard.flipped { transform: rotateY(180deg); }
+        
+        .flashcard-face {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: var(--radius-lg);
+            background-color: var(--bg-panel); border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 2.5rem; font-size: 1.5rem; text-align: center; box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5); user-select: none; overflow-y: auto;
+        }
+        .flashcard-back { transform: rotateY(180deg); background-color: #1c1c20; border-color: var(--accent-light); }
+        
+        .card-image-display { position: relative; max-width: 100%; margin-top: 1rem; border-radius: 8px; overflow: hidden; display: inline-block; }
+        .card-image-display img { max-width: 100%; max-height: 250px; display: block; object-fit: contain; }
+        .study-occlusion { position: absolute; cursor: pointer; transition: opacity 0.3s ease; }
+        .study-occlusion.revealed { opacity: 0 !important; pointer-events: none; }
+
+        .study-controls { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; width: 100%; }
+        .difficulty-group { display: none; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+        .difficulty-group.visible { display: flex; }
+        .btn-diff { color: white; padding: 0.8rem 2rem; border-radius: 30px; font-weight: 600; border: none; cursor: pointer; transition: 0.2s ease; }
+        .btn-diff.easy { background-color: var(--easy-bg); }
+        .btn-diff.medium { background-color: var(--medium-bg); }
+        .btn-diff.hard { background-color: var(--hard-bg); }
+        .btn-diff:hover { filter: brightness(1.1); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+
+        .session-pagination { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; justify-content: center; max-width: 100%; padding: 0.5rem; }
+        .progress-bubble { width: 36px; height: 36px; border-radius: 50%; border: none; background-color: var(--bg-hover); color: var(--text-primary); font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: 0.2s ease; display: flex; align-items: center; justify-content: center; }
+        .progress-bubble.active { transform: scale(1.15); border: 2px solid white; box-shadow: 0 0 10px rgba(255,255,255,0.2); }
+        .progress-bubble.rated-easy { background-color: var(--easy-bg); color: white; }
+        .progress-bubble.rated-medium { background-color: var(--medium-bg); color: white; }
+        .progress-bubble.rated-hard { background-color: var(--hard-bg); color: white; }
+
+        /* --- ESTATÍSTICAS PÓS-SESSÃO MELHORADAS --- */
+        .session-stats-box { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 1.5rem; margin: 1.5rem 0; display: flex; flex-direction: column; gap: 1.5rem; }
+        
+        .stats-grid-session {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+        
+        .s-stat { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; min-width: 80px; padding: 0.5rem; background: rgba(255,255,255,0.02); border-radius: 8px; }
+        .s-stat span { font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); }
+        .s-stat strong { font-size: 1.2rem; }
+        .s-stat.s-easy strong { color: var(--easy-bg); }
+        .s-stat.s-medium strong { color: var(--medium-bg); }
+        .s-stat.s-hard strong { color: var(--hard-bg); }
+        .s-stat.s-time strong { color: var(--accent); }
+        .s-stat.s-mastered strong { color: #a78bfa; }
+        .s-stat.s-problem strong { color: #f87171; }
+
+        .response-time-stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 1rem;
+            background: rgba(255,255,255,0.02);
+            border-radius: 8px;
+        }
+
+        .response-time-item {
+            text-align: center;
+        }
+
+        .response-time-item .label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .response-time-item .value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .distribution-bars {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            align-items: flex-end;
+            height: 60px;
+            padding: 1rem 0;
+        }
+
+        .dist-bar {
+            width: 40px;
+            background-color: var(--bg-hover);
+            border-radius: 4px 4px 0 0;
+            transition: height 0.3s ease;
+            position: relative;
+            cursor: help;
+        }
+
+        .dist-bar.easy-bar { background-color: var(--easy-bg); }
+        .dist-bar.medium-bar { background-color: var(--medium-bg); }
+        .dist-bar.hard-bar { background-color: var(--hard-bg); }
+
+        .dist-bar::after {
+            content: attr(data-count);
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            color: var(--text-primary);
+        }
+
+        /* --- DASHBOARD --- */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .stat-card { background-color: var(--bg-panel); border: 1px solid rgba(255,255,255,0.05); border-radius: var(--radius-md); padding: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem; }
+        .stat-card-title { color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .stat-card-value { font-size: 1.6rem; font-weight: 700; color: var(--text-primary); }
+        .stat-card-value.highlight { color: var(--accent); }
+        .dashboard-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+        
+        .calendar-card { background-color: var(--bg-panel); border-radius: var(--radius-md); padding: 1.2rem; border: 1px solid rgba(255,255,255,0.05); }
+        .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; font-weight: 600; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+        .cal-day-name { font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 0.3rem; }
+        .cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 0.8rem; background: var(--bg-app); color: var(--text-secondary); }
+        .cal-day.empty { background: transparent; }
+        .cal-day.studied { background-color: var(--easy-bg); color: white; font-weight: bold; box-shadow: 0 0 5px rgba(16, 185, 129, 0.4); }
+        .cal-day.today { border: 1px solid var(--accent); }
+
+        /* --- MODAIS --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .modal-overlay.active { display: flex; animation: fadeIn 0.2s ease; }
+        .modal-content { background-color: var(--bg-panel); border-radius: var(--radius-lg); padding: 1.5rem; width: 90%; max-width: 450px; border: 1px solid rgba(255,255,255,0.1); margin: 1rem; }
+        .modal-title { font-size: 1.3rem; font-weight: 600; margin-bottom: 1.2rem; text-align: center; }
+        .modal-actions { display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1.5rem; }
+
+        /* --- RESPONSIVE BREAKPOINTS --- */
+        @media (min-width: 769px) {
+            .sidebar-overlay { display: none !important; }
+            .sidebar.collapsed { transform: translateX(0); width: 0; }
+            .sidebar.collapsed .sidebar-inner { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                height: 100vh;
+                z-index: 100;
+                box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+            }
+            
+            .sidebar.collapsed {
+                transform: translateX(-100%);
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .item-actions { 
+                display: flex; 
+            }
+            
+            .view-title {
+                font-size: 1.3rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .dashboard-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .scope-options {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .quantity-range-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .quantity-range {
+                width: 100%;
+            }
+            
+            .flashcard-wrapper {
+                min-height: 300px;
+            }
+            
+            .flashcard-face {
+                padding: 1.5rem;
+                font-size: 1.2rem;
+            }
+            
+            .difficulty-group {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .btn-diff {
+                width: 100%;
+            }
+            
+            .session-pagination {
+                gap: 0.3rem;
+            }
+            
+            .progress-bubble {
+                width: 32px;
+                height: 32px;
+                font-size: 0.8rem;
+            }
+            
+            .stats-grid-session {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid-session {
+                grid-template-columns: 1fr;
+            }
+            
+            .study-stats-mini {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .difficulty-indicator {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .btn-skip {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toast-container" id="toast-container"></div>
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <div class="app-layout">
+        
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="app-sidebar">
+            <div class="sidebar-inner">
+                <div class="brand"><i data-lucide="target"></i><span>MIRA</span></div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Menu Principal</div>
+                    <button class="nav-item active" data-target="view-dashboard"><i data-lucide="layout-dashboard" class="icon-main"></i> <span class="item-text">Dashboard</span></button>
+                    <button class="nav-item" data-target="view-study" onclick="prepareStudyView()"><i data-lucide="brain-circuit" class="icon-main"></i> <span class="item-text">Estudar</span></button>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Criar</div>
+                    <button class="nav-item" data-target="view-create-folder"><i data-lucide="folder-plus" class="icon-main"></i> <span class="item-text">Nova Pasta</span></button>
+                    <button class="nav-item" data-target="view-create-deck"><i data-lucide="layers" class="icon-main"></i> <span class="item-text">Novo Deck</span></button>
+                    <button class="nav-item" data-target="view-create-card"><i data-lucide="file-plus-2" class="icon-main"></i> <span class="item-text">Adicionar Card</span></button>
+                </div>
+                <div class="nav-section sidebar-decks">
+                    <div class="nav-section-title">Biblioteca</div>
+                    <div id="sidebar-library-list"></div>
+                </div>
+                <div class="sidebar-footer">
+                    <button class="nav-item" data-target="view-settings"><i data-lucide="settings" class="icon-main"></i> <span class="item-text">Configurações</span></button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CONTENT -->
+        <div class="content-area">
+            <header class="top-bar">
+                <button class="btn-icon" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+            </header>
+
+            <main class="main-content">
+
+                <!-- DASHBOARD -->
+                <section id="view-dashboard" class="view active">
+                    <div class="view-header">
+                        <h2 class="view-title">Visão Geral</h2>
+                        <p class="view-subtitle">Acompanha o teu foco e desempenho no MIRA.</p>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-card-title">Cards Estudados (Mês)</span>
+                            <span class="stat-card-value highlight" id="stat-month-reviews">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-card-title">Cards Estudados (Ano)</span>
+                            <span class="stat-card-value highlight" id="stat-year-reviews">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-card-title">Tempo de Estudo</span>
+                            <span class="stat-card-value" id="stat-time">0m</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-card-title">Ofensiva</span>
+                            <span class="stat-card-value" id="stat-streak">0 🔥</span>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-row">
+                        <!-- Calendário -->
+                        <div class="calendar-card">
+                            <div class="calendar-header">
+                                <span id="calendar-month-name">Mês</span>
+                                <i data-lucide="calendar"></i>
+                            </div>
+                            <div class="calendar-grid" id="calendar-grid"></div>
+                        </div>
+                        
+                        <!-- Totais -->
+                        <div class="calendar-card">
+                            <h3 style="margin-bottom: 1rem; font-size: 1rem;">A tua base de dados</h3>
+                            <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+                                <div style="display: flex; justify-content: space-between; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                    <span style="color: var(--text-secondary);">Total de Pastas</span>
+                                    <strong id="stat-folders">0</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                    <span style="color: var(--text-secondary);">Total de Decks</span>
+                                    <strong id="stat-decks">0</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="color: var(--text-secondary);">Total de Cartões</span>
+                                    <strong id="stat-cards">0</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ESTUDAR (COM SETUP DE SESSÃO) -->
+                <section id="view-study" class="view">
+                    <div class="view-header">
+                        <h2 class="view-title" id="study-deck-title">Estudar</h2>
+                        <p class="view-subtitle" id="study-subtitle">Configura a tua sessão de revisão</p>
+                    </div>
+
+                    <!-- Painel de Configuração da Sessão -->
+                    <div class="session-setup-panel" id="session-setup-panel">
+                        <div class="setup-title">⚙️ Configurar Revisão Inteligente</div>
+                        
+                        <div class="setup-section">
+                            <span class="setup-label">Escopo da Revisão:</span>
+                            <div class="scope-options">
+                                <div class="scope-option">
+                                    <input type="radio" name="scope" id="scope-current" value="current" checked>
+                                    <label for="scope-current">Deck Atual</label>
+                                </div>
+                                <div class="scope-option">
+                                    <input type="radio" name="scope" id="scope-folder" value="folder">
+                                    <label for="scope-folder">Pasta</label>
+                                </div>
+                                <div class="scope-option">
+                                    <input type="radio" name="scope" id="scope-all" value="all">
+                                    <label for="scope-all">Todos os Decks</label>
+                                </div>
+                            </div>
+                            
+                            <select class="scope-select" id="folder-select" style="display: none;">
+                                <option value="">Selecione uma pasta...</option>
+                            </select>
+                        </div>
+
+                        <div class="setup-section">
+                            <span class="setup-label">Quantidade de Cards:</span>
+                            <select class="quantity-select" id="quantity-mode">
+                                <option value="all">Todos os cards vencidos</option>
+                                <option value="difficult">Cards mais difíceis</option>
+                                <option value="custom">Quantidade personalizada</option>
+                            </select>
+                            
+                            <div class="quantity-range-container" id="quantity-range-container" style="display: none;">
+                                <input type="range" class="quantity-range" id="quantity-range" min="5" max="100" value="20" step="5">
+                                <span class="quantity-value" id="quantity-value">20</span>
+                            </div>
+                            
+                            <div class="quantity-range-container" id="difficult-count-container" style="display: none;">
+                                <select class="quantity-select" id="difficult-count">
+                                    <option value="10">10 cards</option>
+                                    <option value="20" selected>20 cards</option>
+                                    <option value="30">30 cards</option>
+                                    <option value="50">50 cards</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button class="btn-start-session" id="start-session-btn" onclick="startSmartSession()">
+                            <i data-lucide="play"></i> Iniciar Revisão Inteligente
+                        </button>
+                        
+                        <div id="no-deck-message" style="display: none; text-align: center; margin-top: 1rem; color: var(--hard-bg);">
+                            ⚠️ Selecione um deck na biblioteca ou escolha outro escopo
+                        </div>
+                    </div>
+
+                    <div class="study-container" id="study-area" style="display: none;">
+                        
+                        <!-- Barra de progresso e estatísticas melhoradas -->
+                        <div class="study-progress-bar">
+                            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                        </div>
+                        
+                        <div class="study-stats-mini">
+                            <div class="time-estimate" id="time-estimate">⏱️ Tempo restante: calculando...</div>
+                            <div class="difficulty-indicator">
+                                <span>Dificuldade:</span>
+                                <span class="difficulty-stars" id="difficulty-stars">
+                                    <!-- Preenchido via JS -->
+                                </span>
+                            </div>
+                            <div class="recent-history" id="recent-history">
+                                <!-- Preenchido via JS -->
+                            </div>
+                            <div class="avg-response-time" id="avg-response-time">
+                                ⚡ Média: 0s
+                            </div>
+                        </div>
+                        
+                        <div class="flashcard-wrapper" onclick="toggleFlip(event)" id="study-card-wrapper">
+                            <div class="flashcard" id="active-card">
+                                <div class="flashcard-face flashcard-front" id="card-front-content">
+                                    <p id="card-front-text">Frente</p>
+                                    <div id="card-front-image" class="card-image-display"></div>
+                                </div>
+                                <div class="flashcard-face flashcard-back" id="card-back-content">
+                                    <p id="card-back-text">Verso</p>
+                                    <div id="card-back-image" class="card-image-display"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="study-controls">
+                            <button class="btn btn-primary" id="btn-show-answer" onclick="toggleFlip(event)">
+                                <i data-lucide="eye"></i> Revelar Alvo
+                            </button>
+                            
+                            <button class="btn-skip" id="btn-skip-card" onclick="skipCurrentCard()">
+                                ⏭️ Pular (mover para o final)
+                            </button>
+
+                            <div class="difficulty-group" id="difficulty-controls">
+                                <button class="btn btn-diff easy" onclick="rateCard('easy')">Fácil</button>
+                                <button class="btn btn-diff medium" onclick="rateCard('medium')">Médio</button>
+                                <button class="btn btn-diff hard" onclick="rateCard('hard')">Difícil</button>
+                            </div>
+                        </div>
+
+                        <div class="session-pagination" id="session-pagination"></div>
+                    </div>
+                    
+                    <!-- EMPTY STATE E ESTATÍSTICAS DA SESSÃO -->
+                    <div id="study-empty-state" style="display: none; text-align: center; margin-top: 2rem;">
+                        <i data-lucide="check-circle-2" style="width: 48px; height: 48px; margin-bottom: 1rem; color: var(--easy-bg);"></i>
+                        <h3 style="font-size: 1.3rem; margin-bottom: 0.5rem;">Alvo Atingido!</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Sessão concluída. Aqui está o teu desempenho detalhado:</p>
+                        
+                        <div class="session-stats-box" id="session-stats-box" style="display: none;">
+                            <div class="stats-grid-session">
+                                <div class="s-stat s-easy"><span>Fáceis</span><strong id="ss-easy">0</strong></div>
+                                <div class="s-stat s-medium"><span>Médios</span><strong id="ss-medium">0</strong></div>
+                                <div class="s-stat s-hard"><span>Difíceis</span><strong id="ss-hard">0</strong></div>
+                                <div class="s-stat s-time"><span>Tempo</span><strong id="ss-time">0m</strong></div>
+                                <div class="s-stat s-mastered"><span>Dominados</span><strong id="ss-mastered">0</strong></div>
+                                <div class="s-stat s-problem"><span>Problemáticos</span><strong id="ss-problem">0</strong></div>
+                            </div>
+                            
+                            <div class="response-time-stats">
+                                <div class="response-time-item">
+                                    <div class="label">Texto</div>
+                                    <div class="value" id="avg-time-text">0s</div>
+                                </div>
+                                <div class="response-time-item">
+                                    <div class="label">Imagem</div>
+                                    <div class="value" id="avg-time-image">0s</div>
+                                </div>
+                                <div class="response-time-item">
+                                    <div class="label">Geral</div>
+                                    <div class="value" id="avg-time-total">0s</div>
+                                </div>
+                            </div>
+                            
+                            <div class="distribution-bars" id="response-distribution">
+                                <div class="dist-bar easy-bar" data-count="0" style="height: 0px" title="Fáceis"></div>
+                                <div class="dist-bar medium-bar" data-count="0" style="height: 0px" title="Médios"></div>
+                                <div class="dist-bar hard-bar" data-count="0" style="height: 0px" title="Difíceis"></div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-secondary" onclick="openStudyAgainModal()"><i data-lucide="rotate-cw"></i> Iniciar Prática (Todos os Cards)</button>
+                        <button class="btn btn-secondary" style="margin-left: 0.5rem;" onclick="configureNewSession()"><i data-lucide="settings-2"></i> Nova Configuração</button>
+                    </div>
+                </section>
+
+                <!-- ADICIONAR CARD (COM IMAGE OCCLUSION) -->
+                <section id="view-create-card" class="view">
+                    <div class="view-header"><h2 class="view-title">Adicionar Card</h2></div>
+                    <form id="form-card" style="max-width: 600px;">
+                        <div class="form-group"><label>Deck</label><select id="selectDeck" class="form-control" required></select></div>
+                        <div class="form-group"><label>Frente (Texto Opcional)</label><textarea id="cardFront" class="form-control" placeholder="Pergunta ou contexto"></textarea></div>
+                        
+                        <!-- Image Upload & Occlusion -->
+                        <div class="form-group">
+                            <label>Adicionar Imagem</label>
+                            <input type="file" id="cardImageInput" class="form-control" accept="image/*" style="padding: 0.5rem;">
+                            
+                            <div class="image-editor-container" id="image-editor-container">
+                                <div class="editor-controls">
+                                    <label style="margin:0;">Cor do Retângulo:</label>
+                                    <input type="color" id="occlusionColor" class="color-picker" value="#8b5cf6">
+                                    <button type="button" class="btn btn-secondary" onclick="clearOcclusions()" style="padding: 0.4rem 1rem; font-size:0.8rem;">Limpar Retângulos</button>
+                                </div>
+                                <p style="font-size:0.8rem; color:var(--text-secondary);">Clica e arrasta sobre a imagem para ocultar áreas.</p>
+                                <div class="image-wrapper" id="image-workspace">
+                                    <img id="workspace-img" src="" alt="Workspace">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group"><label>Verso (Resposta Opcional)</label><textarea id="cardBack" class="form-control" placeholder="A resposta ou explicação"></textarea></div>
+                        <button type="submit" class="btn btn-primary" style="margin-top: 1rem;"><i data-lucide="plus"></i> Salvar Card</button>
+                    </form>
+                </section>
+
+                <!-- Outras Views Básicas -->
+                <section id="view-create-folder" class="view">
+                    <div class="view-header"><h2 class="view-title">Nova Pasta</h2></div>
+                    <form id="form-folder" style="max-width: 500px;">
+                        <div class="form-group"><label>Nome da Pasta</label><input type="text" id="folderName" class="form-control" required></div>
+                        <button type="submit" class="btn btn-primary"><i data-lucide="check"></i> Criar Pasta</button>
+                    </form>
+                </section>
+                <section id="view-create-deck" class="view">
+                    <div class="view-header"><h2 class="view-title">Novo Deck</h2></div>
+                    <form id="form-deck" style="max-width: 500px;">
+                        <div class="form-group"><label>Nome</label><input type="text" id="deckName" class="form-control" required></div>
+                        <div class="form-group"><label>Pasta</label><select id="deckFolder" class="form-control"><option value="">— Nenhuma —</option></select></div>
+                        <button type="submit" class="btn btn-primary"><i data-lucide="check"></i> Guardar Deck</button>
+                    </form>
+                </section>
+                <section id="view-settings" class="view">
+                    <div class="view-header"><h2 class="view-title">Configurações</h2></div>
+                    <div class="stat-card" style="max-width:500px;">
+                        <p style="color:var(--text-secondary); margin-bottom:1rem;">As imagens são comprimidas para poupar espaço local. Se a aplicação ficar lenta, considera apagar dados antigos.</p>
+                        <button class="btn btn-danger" onclick="clearAllData()"><i data-lucide="trash-2"></i> Apagar Todos os Dados</button>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAIS DE EDIÇÃO -->
+    <div class="modal-overlay" id="modal-edit-folder">
+        <div class="modal-content">
+            <h3 class="modal-title">Editar Pasta</h3>
+            <input type="hidden" id="edit-folder-id">
+            <div class="form-group"><label>Nome</label><input type="text" id="edit-folder-name" class="form-control"></div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('modal-edit-folder')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveFolderEdit()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-edit-deck">
+        <div class="modal-content">
+            <h3 class="modal-title">Editar Deck</h3>
+            <input type="hidden" id="edit-deck-id">
+            <div class="form-group"><label>Nome</label><input type="text" id="edit-deck-name" class="form-control"></div>
+            <div class="form-group"><label>Pasta</label><select id="edit-deck-folder" class="form-control"></select></div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('modal-edit-deck')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveDeckEdit()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-study-again">
+        <div class="modal-content">
+            <h3 class="modal-title">Estudar Novamente?</h3>
+            <p style="color: var(--text-secondary); text-align:center;">Isto iniciará uma sessão com TODOS os cartões do deck, independentemente da data de revisão.</p>
+            <div class="modal-actions" style="justify-content:center;">
+                <button class="btn btn-secondary" onclick="closeModal('modal-study-again')">Cancelar</button>
+                <button class="btn btn-primary" onclick="confirmStudyAgain()">Sim, estudar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================================
+         JAVASCRIPT – Lógica MIRA Completa com Sistema de Revisão Avançado
+    ============================================================================ -->
+    <script>
+        lucide.createIcons();
+
+        /* --- ESTADO GLOBAL MELHORADO --- */
+        const STORAGE_KEY = 'miraFlashcardData';
+        const state = {
+            folders: [], 
+            decks: [], 
+            cards: [], 
+            activeDeckId: null,
+            statistics: { 
+                totalReviews: 0, 
+                streak: 0, 
+                lastDate: new Date().toISOString().split('T')[0], 
+                history: [], 
+                totalTimeSecs: 0, 
+                monthReviews: 0, 
+                yearReviews: 0, 
+                currentMonth: '', 
+                currentYear: '' 
+            },
+            session: { 
+                active: false, 
+                cards: [],          // Cards ordenados por prioridade
+                originalCards: [],   // Cópia dos cards para referência
+                ratings: [], 
+                currentIndex: 0, 
+                stats: { easy: 0, medium: 0, hard: 0, mastered: 0, problematic: 0 },
+                startTime: null,
+                lastShowTime: null,
+                responseTimes: { text: [], image: [] }
+            },
+            sessionConfig: {          // Configuração atual da sessão
+                scope: 'current',
+                folderId: null,
+                quantityMode: 'all',
+                customCount: 20
+            }
+        };
+
+        const INTERVALS = { 1: 1, 2: 3, 3: 7, 4: 15, 5: 30 };
+        const generateId = () => Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        const getTodayString = () => new Date().toISOString().split('T')[0];
+        const escapeHtml = (str) => { const div = document.createElement('div'); div.textContent = str; return div.innerHTML; };
+
+        let studyTimerInterval = null;
+        let currentCardStartTime = null;
+
+        /* --- UI CONTROLS & TOASTS (RESPONSIVOS) --- */
+        function toggleSidebar() {
+            const sidebar = document.getElementById('app-sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('collapsed');
+            
+            if (window.innerWidth <= 768) {
+                if (!sidebar.classList.contains('collapsed')) {
+                    overlay.classList.add('active');
+                } else {
+                    overlay.classList.remove('active');
+                }
+            }
+        }
+
+        function closeSidebar() {
+            const sidebar = document.getElementById('app-sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.add('collapsed');
+            overlay.classList.remove('active');
+        }
+
+        // Fecha sidebar quando clicar em um item (mobile)
+        function handleNavItemClick(e, targetView) {
+            if (window.innerWidth <= 768) {
+                closeSidebar();
+            }
+            if (targetView) {
+                navigateTo(targetView);
+            }
+        }
+
+        function closeModal(id) { 
+            document.getElementById(id).classList.remove('active'); 
+        }
+        
+        function showToast(message, icon = "check-circle") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div'); 
+            toast.className = 'toast'; 
+            toast.innerHTML = `<i data-lucide="${icon}"></i> ${message}`;
+            container.appendChild(toast); 
+            lucide.createIcons();
+            setTimeout(() => { 
+                toast.style.animation = 'fadeOut 0.3s ease forwards'; 
+                setTimeout(() => toast.remove(), 300); 
+            }, 3000);
+        }
+
+        function navigateTo(viewId) {
+            if (state.session.active && viewId !== 'view-study') endSession(false);
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            const navBtn = document.querySelector(`button[data-target="${viewId}"]`);
+            if(navBtn) navBtn.classList.add('active');
+            
+            if (viewId === 'view-dashboard') updateDashboard();
+            if (viewId === 'view-study') {
+                prepareStudyView();
+            }
+            
+            if (window.innerWidth <= 768 && viewId !== 'view-study') {
+                closeSidebar();
+            }
+        }
+
+        function prepareStudyView() {
+            // Mostra o painel de configuração e esconde a área de estudo
+            document.getElementById('session-setup-panel').style.display = 'block';
+            document.getElementById('study-area').style.display = 'none';
+            document.getElementById('study-empty-state').style.display = 'none';
+            
+            // Atualiza selects
+            updateFolderSelect();
+            updateScopeUI();
+            
+            // Se tem deck ativo, pré-seleciona opção
+            if (state.activeDeckId) {
+                document.getElementById('scope-current').checked = true;
+                document.getElementById('no-deck-message').style.display = 'none';
+            } else {
+                document.getElementById('no-deck-message').style.display = 'block';
+            }
+        }
+
+        function updateFolderSelect() {
+            const select = document.getElementById('folder-select');
+            select.innerHTML = '<option value="">Selecione uma pasta...</option>';
+            state.folders.forEach(f => {
+                select.innerHTML += `<option value="${f.id}">${escapeHtml(f.name)}</option>`;
+            });
+        }
+
+        function updateScopeUI() {
+            const scopeCurrent = document.getElementById('scope-current').checked;
+            const scopeFolder = document.getElementById('scope-folder').checked;
+            
+            document.getElementById('folder-select').style.display = scopeFolder ? 'block' : 'none';
+            
+            // Se não tem deck ativo e current está selecionado, mostra aviso
+            if (scopeCurrent && !state.activeDeckId) {
+                document.getElementById('no-deck-message').style.display = 'block';
+                document.getElementById('start-session-btn').disabled = true;
+            } else {
+                document.getElementById('no-deck-message').style.display = 'none';
+                document.getElementById('start-session-btn').disabled = false;
+            }
+        }
+
+        // Event listeners para os radio buttons
+        document.querySelectorAll('input[name="scope"]').forEach(radio => {
+            radio.addEventListener('change', updateScopeUI);
+        });
+
+        document.getElementById('quantity-mode').addEventListener('change', function(e) {
+            const mode = e.target.value;
+            document.getElementById('quantity-range-container').style.display = mode === 'custom' ? 'flex' : 'none';
+            document.getElementById('difficult-count-container').style.display = mode === 'difficult' ? 'flex' : 'none';
+        });
+
+        document.getElementById('quantity-range').addEventListener('input', function(e) {
+            document.getElementById('quantity-value').textContent = e.target.value;
+        });
+
+        /* --- PERSISTÊNCIA COM MIGRAÇÃO --- */
+        function loadData() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                const data = JSON.parse(stored); 
+                Object.assign(state, data);
+                if(data.statistics) Object.assign(state.statistics, data.statistics);
+                
+                // Migração para novos campos dos cards
+                state.cards = state.cards.map(card => ({
+                    ...card,
+                    easeFactor: card.easeFactor || 2.5,
+                    reviewHistory: card.reviewHistory || [],
+                    difficultyLevel: card.difficultyLevel || 3,
+                    lastReviewed: card.lastReviewed || null,
+                    reviewCount: card.reviewCount || 0,
+                    interval: card.interval || 1
+                }));
+            }
+            
+            if(!state.statistics.history) state.statistics.history = [];
+            const today = getTodayString(); 
+            const currMonth = today.substring(0,7); 
+            const currYear = today.substring(0,4);
+            
+            if (state.statistics.currentMonth !== currMonth) { 
+                state.statistics.monthReviews = 0; 
+                state.statistics.currentMonth = currMonth; 
+            }
+            if (state.statistics.currentYear !== currYear) { 
+                state.statistics.yearReviews = 0; 
+                state.statistics.currentYear = currYear; 
+            }
+            if (state.statistics.lastDate !== today) state.statistics.lastDate = today;
+            
+            saveData();
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ 
+                folders: state.folders, 
+                decks: state.decks, 
+                cards: state.cards, 
+                activeDeckId: state.activeDeckId, 
+                statistics: state.statistics 
+            }));
+        }
+
+        function clearAllData() { 
+            if(confirm("Apagar todos os dados permanentemente?")) { 
+                localStorage.removeItem(STORAGE_KEY); 
+                location.reload(); 
+            } 
+        }
+
+        /* --- FUNÇÕES DA BIBLIOTECA (adaptadas para fechar sidebar) --- */
+        function deleteFolder(id, e) {
+            e.stopPropagation();
+            if(confirm("Excluir pasta? Os decks dentro dela não serão apagados, ficarão 'soltos'.")) {
+                state.folders = state.folders.filter(f => f.id !== id);
+                state.decks.forEach(d => { if(d.folderId === id) d.folderId = null; });
+                saveData(); renderSidebarLibrary(); updateSelects(); showToast("Pasta excluída", "trash");
+            }
+        }
+
+        function openEditFolder(id, e) {
+            e.stopPropagation();
+            const folder = state.folders.find(f => f.id === id);
+            if(folder) {
+                document.getElementById('edit-folder-id').value = id;
+                document.getElementById('edit-folder-name').value = folder.name;
+                document.getElementById('modal-edit-folder').classList.add('active');
+            }
+        }
+
+        function saveFolderEdit() {
+            const id = document.getElementById('edit-folder-id').value;
+            const folder = state.folders.find(f => f.id === id);
+            if(folder) {
+                folder.name = document.getElementById('edit-folder-name').value.trim();
+                saveData(); renderSidebarLibrary(); updateSelects(); closeModal('modal-edit-folder'); showToast("Pasta atualizada");
+            }
+        }
+
+        function deleteDeck(id, e) {
+            e.stopPropagation();
+            if(confirm("Excluir este deck e todos os seus cartões permanentemente?")) {
+                state.decks = state.decks.filter(d => d.id !== id);
+                state.cards = state.cards.filter(c => c.deckId !== id);
+                if(state.activeDeckId === id) state.activeDeckId = null;
+                saveData(); renderSidebarLibrary(); updateSelects(); updateDashboard(); showToast("Deck excluído", "trash");
+                if(document.getElementById('view-study').classList.contains('active')) navigateTo('view-dashboard');
+            }
+        }
+
+        function openEditDeck(id, e) {
+            e.stopPropagation();
+            const deck = state.decks.find(d => d.id === id);
+            if(deck) {
+                document.getElementById('edit-deck-id').value = id;
+                document.getElementById('edit-deck-name').value = deck.name;
+                
+                const selectFolder = document.getElementById('edit-deck-folder');
+                selectFolder.innerHTML = '<option value="">— Nenhuma (Solto) —</option>';
+                state.folders.forEach(f => selectFolder.innerHTML += `<option value="${f.id}">${escapeHtml(f.name)}</option>`);
+                selectFolder.value = deck.folderId || "";
+                
+                document.getElementById('modal-edit-deck').classList.add('active');
+            }
+        }
+
+        function saveDeckEdit() {
+            const id = document.getElementById('edit-deck-id').value;
+            const deck = state.decks.find(d => d.id === id);
+            if(deck) {
+                deck.name = document.getElementById('edit-deck-name').value.trim();
+                deck.folderId = document.getElementById('edit-deck-folder').value || null;
+                saveData(); renderSidebarLibrary(); updateDashboard(); closeModal('modal-edit-deck'); showToast("Deck atualizado");
+            }
+        }
+
+        function toggleFolderUI(folderId) { 
+            document.getElementById(`folder-group-${folderId}`)?.classList.toggle('open'); 
+        }
+        
+        function renderSidebarLibrary() {
+            const container = document.getElementById('sidebar-library-list');
+            container.innerHTML = '';
+            
+            state.folders.forEach(folder => {
+                const folderDecks = state.decks.filter(d => d.folderId === folder.id);
+                const group = document.createElement('div');
+                group.className = `folder-group ${folderDecks.some(d => d.id === state.activeDeckId) ? 'open' : ''}`;
+                group.id = `folder-group-${folder.id}`;
+                
+                group.innerHTML = `
+                    <div class="folder-header" onclick="toggleFolderUI('${folder.id}')">
+                        <div class="folder-info"><i data-lucide="folder"></i><span>${escapeHtml(folder.name)}</span></div>
+                        <div class="item-actions">
+                            <button class="action-btn" onclick="openEditFolder('${folder.id}', event)"><i data-lucide="edit-2"></i></button>
+                            <button class="action-btn delete" onclick="deleteFolder('${folder.id}', event)"><i data-lucide="trash"></i></button>
+                        </div>
+                        <i data-lucide="chevron-down" class="chevron"></i>
+                    </div>
+                    <div class="folder-content"></div>`;
+                container.appendChild(group);
+                
+                folderDecks.forEach(deck => {
+                    const deckBtn = document.createElement('button');
+                    deckBtn.className = `nav-item ${state.activeDeckId === deck.id ? 'active' : ''}`;
+                    deckBtn.innerHTML = `<i data-lucide="layers" class="icon-main"></i> <span class="item-text">${escapeHtml(deck.name)}</span>
+                        <div class="item-actions">
+                            <button class="action-btn" onclick="openEditDeck('${deck.id}', event)"><i data-lucide="edit-2"></i></button>
+                            <button class="action-btn delete" onclick="deleteDeck('${deck.id}', event)"><i data-lucide="trash"></i></button>
+                        </div>`;
+                    deckBtn.onclick = (e) => { 
+                        if(e.target.closest('.action-btn')) return;
+                        state.activeDeckId = deck.id;
+                        renderSidebarLibrary();
+                        prepareStudyView();
+                        if (window.innerWidth <= 768) closeSidebar();
+                    };
+                    group.querySelector('.folder-content').appendChild(deckBtn);
+                });
+            });
+            
+            // Decks sem pasta
+            state.decks.filter(d => !d.folderId).forEach(deck => {
+                const deckBtn = document.createElement('button');
+                deckBtn.className = `nav-item ${state.activeDeckId === deck.id ? 'active' : ''}`;
+                deckBtn.innerHTML = `<i data-lucide="layers" class="icon-main"></i> <span class="item-text">${escapeHtml(deck.name)}</span>
+                    <div class="item-actions">
+                        <button class="action-btn" onclick="openEditDeck('${deck.id}', event)"><i data-lucide="edit-2"></i></button>
+                        <button class="action-btn delete" onclick="deleteDeck('${deck.id}', event)"><i data-lucide="trash"></i></button>
+                    </div>`;
+                deckBtn.onclick = (e) => { 
+                    if(e.target.closest('.action-btn')) return;
+                    state.activeDeckId = deck.id;
+                    renderSidebarLibrary();
+                    prepareStudyView();
+                    if (window.innerWidth <= 768) closeSidebar();
+                };
+                container.appendChild(deckBtn);
+            });
+            
+            lucide.createIcons();
+        }
+
+        function updateSelects() {
+            const selectDeck = document.getElementById('selectDeck');
+            selectDeck.innerHTML = '<option value="" disabled selected>— Escolha um deck —</option>';
+            state.decks.forEach(d => selectDeck.innerHTML += `<option value="${d.id}">${escapeHtml(d.name)}</option>`);
+            
+            const selectFolder = document.getElementById('deckFolder');
+            selectFolder.innerHTML = '<option value="">— Nenhuma (Solto) —</option>';
+            state.folders.forEach(f => selectFolder.innerHTML += `<option value="${f.id}">${escapeHtml(f.name)}</option>`);
+        }
+
+        /* --- DASHBOARD E CALENDÁRIO --- */
+        function formatTime(secs) { 
+            const h = Math.floor(secs / 3600); 
+            const m = Math.floor((secs % 3600) / 60); 
+            const s = secs % 60; 
+            if (h > 0) return `${h}h ${m}m`; 
+            if (m > 0) return `${m}m ${s}s`; 
+            return `${secs}s`; 
+        }
+
+        function updateDashboard() {
+            document.getElementById('stat-folders').textContent = state.folders.length;
+            document.getElementById('stat-decks').textContent = state.decks.length;
+            document.getElementById('stat-cards').textContent = state.cards.length;
+            document.getElementById('stat-month-reviews').textContent = state.statistics.monthReviews;
+            document.getElementById('stat-year-reviews').textContent = state.statistics.yearReviews;
+            document.getElementById('stat-time').textContent = formatTime(state.statistics.totalTimeSecs);
+            document.getElementById('stat-streak').textContent = `${state.statistics.streak} 🔥`;
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '<div class="cal-day-name">D</div><div class="cal-day-name">S</div><div class="cal-day-name">T</div><div class="cal-day-name">Q</div><div class="cal-day-name">Q</div><div class="cal-day-name">S</div><div class="cal-day-name">S</div>';
+            const today = new Date(); 
+            const year = today.getFullYear(); 
+            const month = today.getMonth();
+            document.getElementById('calendar-month-name').textContent = today.toLocaleString('pt-BR', { month: 'long', year: 'numeric' }).replace(/^\w/, c => c.toUpperCase());
+            const firstDay = new Date(year, month, 1).getDay(); 
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            for(let i=0; i<firstDay; i++) grid.innerHTML += `<div class="cal-day empty"></div>`;
+            for(let i=1; i<=daysInMonth; i++) {
+                const dateStr = `${year}-${String(month+1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+                const hasStudied = state.statistics.history.includes(dateStr);
+                const isToday = dateStr === getTodayString();
+                grid.innerHTML += `<div class="cal-day ${hasStudied ? 'studied' : ''} ${isToday ? 'today' : ''}">${i}</div>`;
+            }
+        }
+
+        /* --- SISTEMA DE REVISÃO INTELIGENTE --- */
+        function calculatePriorityScore(card) {
+            const today = new Date();
+            const dueDate = new Date(card.dueDate);
+            const daysLate = Math.max(0, Math.floor((today - dueDate) / (1000 * 60 * 60 * 24)));
+            
+            // Nível de dificuldade baseado no histórico recente
+            let difficultyLevel = 3; // médio padrão
+            if (card.reviewHistory && card.reviewHistory.length > 0) {
+                const recentRatings = card.reviewHistory.slice(0, 3).map(r => 
+                    r.rating === 'easy' ? 1 : r.rating === 'medium' ? 2 : 3
+                );
+                difficultyLevel = recentRatings.reduce((a, b) => a + b, 0) / recentRatings.length;
+            }
+            
+            // Ease factor (padrão 2.5)
+            const easeFactor = card.easeFactor || 2.5;
+            
+            // Fórmula de prioridade
+            const priority = (daysLate * 2) + (5 - difficultyLevel) + (1 / (easeFactor + 0.1));
+            
+            return priority;
+        }
+
+        function getCardsByScope(scope, folderId = null) {
+            let deckIds = [];
+            
+            if (scope === 'current') {
+                if (!state.activeDeckId) return [];
+                deckIds = [state.activeDeckId];
+            } else if (scope === 'folder') {
+                if (!folderId) return [];
+                deckIds = state.decks
+                    .filter(d => d.folderId === folderId)
+                    .map(d => d.id);
+            } else if (scope === 'all') {
+                deckIds = state.decks.map(d => d.id);
+            }
+            
+            return state.cards.filter(c => deckIds.includes(c.deckId));
+        }
+
+        function startSmartSession() {
+            // Pega configurações
+            const scope = document.querySelector('input[name="scope"]:checked').value;
+            const folderId = document.getElementById('folder-select').value;
+            const quantityMode = document.getElementById('quantity-mode').value;
+            const customCount = parseInt(document.getElementById('quantity-range').value);
+            const difficultCount = parseInt(document.getElementById('difficult-count').value);
+            
+            // Salva config
+            state.sessionConfig = { scope, folderId, quantityMode, customCount };
+            
+            // Filtra cards pelo escopo
+            let sessionCards = getCardsByScope(scope, folderId);
+            
+            if (sessionCards.length === 0) {
+                showToast("Nenhum card encontrado neste escopo", "alert-circle");
+                return;
+            }
+            
+            // Calcula prioridade para cada card
+            sessionCards = sessionCards.map(card => ({
+                ...card,
+                priorityScore: calculatePriorityScore(card)
+            }));
+            
+            // Ordena por prioridade (maior primeiro)
+            sessionCards.sort((a, b) => b.priorityScore - a.priorityScore);
+            
+            // Filtra por data se for "todos vencidos"
+            if (quantityMode === 'all') {
+                const today = getTodayString();
+                sessionCards = sessionCards.filter(c => c.dueDate <= today);
+            }
+            
+            // Limita quantidade
+            let limit = sessionCards.length;
+            if (quantityMode === 'difficult') {
+                limit = Math.min(difficultCount, sessionCards.length);
+            } else if (quantityMode === 'custom') {
+                limit = Math.min(customCount, sessionCards.length);
+            }
+            
+            sessionCards = sessionCards.slice(0, limit);
+            
+            if (sessionCards.length === 0) {
+                showToast("Nenhum card para revisar agora", "check-circle");
+                return;
+            }
+            
+            // Inicia sessão
+            startPrioritizedSession(sessionCards);
+        }
+
+        function startPrioritizedSession(cards) {
+            state.activeDeckId = cards[0]?.deckId || null;
+            
+            state.session = { 
+                active: true, 
+                cards: cards.map(c => ({ ...c, lastShown: null })), // Clonar para não modificar original
+                originalCards: [...cards],
+                ratings: new Array(cards.length).fill(null), 
+                currentIndex: 0, 
+                stats: { easy: 0, medium: 0, hard: 0, mastered: 0, problematic: 0 },
+                startTime: Date.now(),
+                lastShowTime: null,
+                responseTimes: { text: [], image: [] }
+            };
+
+            startStudyTimer();
+            navigateTo('view-study');
+            
+            // Esconde painel de configuração e mostra área de estudo
+            document.getElementById('session-setup-panel').style.display = 'none';
+            document.getElementById('study-area').style.display = 'flex';
+            document.getElementById('study-empty-state').style.display = 'none';
+            
+            renderAdvancedStudyView();
+            recordCardShow();
+        }
+
+        function startStudyTimer() {
+            if(studyTimerInterval) clearInterval(studyTimerInterval);
+            studyTimerInterval = setInterval(() => { 
+                state.statistics.totalTimeSecs++; 
+                saveData(); 
+            }, 1000);
+        }
+        
+        function stopStudyTimer() { 
+            clearInterval(studyTimerInterval); 
+        }
+
+        function recordCardShow() {
+            state.session.lastShowTime = Date.now();
+            const currentCard = state.session.cards[state.session.currentIndex];
+            if (currentCard) {
+                currentCard.lastShown = Date.now();
+            }
+        }
+
+        function skipCurrentCard() {
+            const { cards, currentIndex } = state.session;
+            
+            // Move card atual para o final
+            const skippedCard = cards.splice(currentIndex, 1)[0];
+            cards.push(skippedCard);
+            
+            // Ajusta ratings
+            const skippedRating = state.session.ratings.splice(currentIndex, 1)[0];
+            state.session.ratings.push(skippedRating);
+            
+            // Mantém índice no mesmo lugar (agora aponta para o próximo card)
+            renderAdvancedStudyView();
+            recordCardShow();
+            
+            showToast("Card movido para o final", "skip-forward");
+        }
+
+        function rateCard(rating) {
+            const card = state.session.cards[state.session.currentIndex];
+            const realCard = state.cards.find(c => c.id === card.id);
+            const now = Date.now();
+            
+            // Tempo de resposta
+            const responseTime = card.lastShown ? (now - card.lastShown) / 1000 : 5; // segundos
+            
+            // Atualiza histórico do card real
+            if (!realCard.reviewHistory) realCard.reviewHistory = [];
+            realCard.reviewHistory.unshift({ 
+                rating, 
+                responseTime, 
+                timestamp: now,
+                cardType: card.image ? 'image' : 'text'
+            });
+            
+            if (realCard.reviewHistory.length > 10) realCard.reviewHistory.pop();
+            
+            // Registra tempo de resposta na sessão
+            const cardType = card.image ? 'image' : 'text';
+            state.session.responseTimes[cardType].push(responseTime);
+            
+            // Calcula consistência (últimas 5 respostas)
+            const recentRatings = realCard.reviewHistory.slice(0, 5).map(r => 
+                r.rating === 'easy' ? 1 : r.rating === 'medium' ? 2 : 3
+            );
+            const consistency = recentRatings.length > 0 
+                ? 1 - (Math.max(...recentRatings) - Math.min(...recentRatings)) / 2 
+                : 1;
+            
+            // Ajusta easeFactor
+            let easeAdjustment = 0;
+            if (rating === 'easy') easeAdjustment = 0.15 * consistency;
+            else if (rating === 'medium') easeAdjustment = 0;
+            else if (rating === 'hard') easeAdjustment = -0.2 * (2 - consistency);
+            
+            realCard.easeFactor = Math.min(5.0, Math.max(1.3, (realCard.easeFactor || 2.5) + easeAdjustment));
+            
+            // Calcula novo intervalo
+            let newInterval;
+            if ((realCard.reviewCount || 0) === 0) {
+                // Primeiras revisões
+                const firstIntervals = { 'easy': 1, 'medium': 2, 'hard': 3 };
+                newInterval = firstIntervals[rating] || 1;
+            } else {
+                const baseInterval = realCard.interval || 1;
+                newInterval = Math.round(baseInterval * (realCard.easeFactor || 2.5));
+                
+                // Ajuste por tempo de resposta
+                if (responseTime < 3) newInterval = Math.round(newInterval * 1.2);
+                else if (responseTime > 15) newInterval = Math.round(newInterval * 0.8);
+            }
+            
+            realCard.interval = Math.min(365, Math.max(1, newInterval));
+            realCard.dueDate = new Date(now + realCard.interval * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+            realCard.lastReviewed = now;
+            realCard.reviewCount = (realCard.reviewCount || 0) + 1;
+            
+            // Identifica cards dominados e problemáticos
+            if (realCard.easeFactor > 4.0) state.session.stats.mastered++;
+            if (realCard.easeFactor < 1.8) state.session.stats.problematic++;
+            
+            // Atualiza estatísticas da sessão
+            state.session.stats[rating]++;
+            state.session.ratings[state.session.currentIndex] = rating;
+            
+            // Estatísticas globais
+            state.statistics.totalReviews++; 
+            state.statistics.monthReviews++; 
+            state.statistics.yearReviews++;
+
+            const today = getTodayString();
+            if (!state.statistics.history.includes(today)) {
+                state.statistics.history.push(today);
+                const last = new Date(state.statistics.history[state.statistics.history.length-2] || today);
+                const curr = new Date(today);
+                if ((curr - last)/(1000*60*60*24) === 1) state.statistics.streak++;
+                else if ((curr - last)/(1000*60*60*24) > 1) state.statistics.streak = 1;
+                if(state.statistics.history.length === 1) state.statistics.streak = 1;
+            }
+            saveData();
+
+            // Avança para próximo card
+            const nextIndex = state.session.ratings.findIndex(r => r === null);
+            if (nextIndex !== -1) {
+                goToCardInSession(nextIndex);
+            } else {
+                endSession(true);
+            }
+        }
+
+        function goToCardInSession(index) { 
+            state.session.currentIndex = index; 
+            renderAdvancedStudyView();
+            recordCardShow();
+        }
+
+        function renderAdvancedStudyView() {
+            const { cards, currentIndex, stats, responseTimes } = state.session;
+            
+            if (!cards || cards.length === 0) return;
+            
+            const card = cards[currentIndex];
+            
+            // Elementos básicos
+            document.getElementById('active-card').classList.remove('flipped');
+            document.getElementById('btn-show-answer').style.display = 'flex';
+            document.getElementById('difficulty-controls').classList.remove('visible');
+            
+            // Título do deck
+            const deck = state.decks.find(d => d.id === card.deckId);
+            document.getElementById('study-deck-title').textContent = deck ? deck.name : 'Estudar';
+            
+            // Conteúdo do card
+            document.getElementById('card-front-text').textContent = card.front || '';
+            document.getElementById('card-back-text').textContent = card.back || '';
+
+            // Imagens e oclusões
+            const frontImageDiv = document.getElementById('card-front-image');
+            const backImageDiv = document.getElementById('card-back-image');
+            frontImageDiv.innerHTML = ''; 
+            backImageDiv.innerHTML = '';
+
+            if (card.image) {
+                frontImageDiv.innerHTML = `<img src="${card.image}">`;
+                backImageDiv.innerHTML = `<img src="${card.image}">`;
+                
+                if (card.occlusions) {
+                    card.occlusions.forEach(occ => {
+                        const box = document.createElement('div');
+                        box.className = 'study-occlusion';
+                        box.style.left = occ.left; 
+                        box.style.top = occ.top; 
+                        box.style.width = occ.width; 
+                        box.style.height = occ.height; 
+                        box.style.backgroundColor = occ.color;
+                        box.onclick = (e) => revealOcclusion(e, box);
+                        frontImageDiv.appendChild(box);
+                    });
+                }
+            }
+
+            // Barra de progresso
+            const ratedCount = state.session.ratings.filter(r => r !== null).length;
+            const progressPercent = (ratedCount / cards.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+            
+            // Estimativa de tempo
+            const remainingCards = cards.length - ratedCount;
+            const avgTime = responseTimes.text.length + responseTimes.image.length > 0 
+                ? [...responseTimes.text, ...responseTimes.image].reduce((a, b) => a + b, 0) / 
+                  (responseTimes.text.length + responseTimes.image.length)
+                : 10;
+            const timeLeft = Math.round(remainingCards * avgTime);
+            document.getElementById('time-estimate').textContent = `⏱️ Tempo restante: ~${formatTime(timeLeft)}`;
+            
+            // Dificuldade estimada (estrelas)
+            const difficultyStars = document.getElementById('difficulty-stars');
+            const difficultyScore = card.easeFactor ? 
+                Math.max(1, Math.min(5, Math.round(6 - card.easeFactor))) : 3;
+            let starsHtml = '';
+            for (let i = 1; i <= 5; i++) {
+                starsHtml += `<i data-lucide="star" class="${i <= difficultyScore ? 'star-filled' : 'star-empty'}"></i>`;
+            }
+            difficultyStars.innerHTML = starsHtml;
+            
+            // Histórico recente
+            const realCard = state.cards.find(c => c.id === card.id);
+            const recentHistory = document.getElementById('recent-history');
+            if (realCard && realCard.reviewHistory && realCard.reviewHistory.length > 0) {
+                const last3 = realCard.reviewHistory.slice(0, 3);
+                recentHistory.innerHTML = last3.map(r => 
+                    `<span class="rating-dot ${r.rating}"></span>`
+                ).join('');
+            } else {
+                recentHistory.innerHTML = '<span style="color: var(--text-secondary);">Sem histórico</span>';
+            }
+            
+            // Tempo médio de resposta
+            const cardAvgTime = realCard && realCard.reviewHistory && realCard.reviewHistory.length > 0
+                ? (realCard.reviewHistory.reduce((sum, r) => sum + r.responseTime, 0) / realCard.reviewHistory.length).toFixed(1)
+                : '-';
+            document.getElementById('avg-response-time').textContent = `⚡ Média: ${cardAvgTime}s`;
+            
+            // Bolinhas de paginação
+            const paginationEl = document.getElementById('session-pagination');
+            paginationEl.innerHTML = '';
+            cards.forEach((_, idx) => {
+                const btn = document.createElement('button'); 
+                btn.className = 'progress-bubble';
+                if (idx === currentIndex) btn.classList.add('active');
+                const rating = state.session.ratings[idx];
+                if(rating) btn.classList.add(`rated-${rating}`);
+                btn.textContent = idx + 1; 
+                btn.onclick = () => goToCardInSession(idx);
+                paginationEl.appendChild(btn);
+            });
+            
+            lucide.createIcons();
+        }
+
+        function revealOcclusion(e, boxEl) {
+            e.stopPropagation();
+            boxEl.classList.add('revealed');
+        }
+
+        function toggleFlip(e) {
+            if(e) e.stopPropagation();
+            const card = document.getElementById('active-card');
+            const diffControls = document.getElementById('difficulty-controls');
+            const btnReveal = document.getElementById('btn-show-answer');
+            const currentCardData = state.session.cards[state.session.currentIndex];
+
+            if(currentCardData && currentCardData.image && currentCardData.occlusions && currentCardData.occlusions.length > 0) {
+                const boxes = document.querySelectorAll('.study-occlusion');
+                let allRevealed = Array.from(boxes).every(b => b.classList.contains('revealed'));
+                
+                if(allRevealed) {
+                    boxes.forEach(b => b.classList.remove('revealed'));
+                    btnReveal.style.display = 'flex'; 
+                    diffControls.classList.remove('visible');
+                } else {
+                    boxes.forEach(b => b.classList.add('revealed'));
+                    btnReveal.style.display = 'none'; 
+                    diffControls.classList.add('visible');
+                }
+            } else {
+                card.classList.toggle('flipped');
+                if (card.classList.contains('flipped')) {
+                    btnReveal.style.display = 'none'; 
+                    diffControls.classList.add('visible');
+                } else {
+                    btnReveal.style.display = 'flex'; 
+                    diffControls.classList.remove('visible');
+                }
+            }
+        }
+
+        function endSession(showCompletedToast = true) {
+            state.session.active = false;
+            stopStudyTimer();
+            
+            if(showCompletedToast) showToast("Sessão concluída!", "party-popper");
+            
+            // Calcula estatísticas detalhadas
+            const { stats, responseTimes, cards } = state.session;
+            const sessionSecs = Math.floor((Date.now() - state.session.startTime) / 1000);
+            
+            // Médias por tipo
+            const avgText = responseTimes.text.length > 0 
+                ? (responseTimes.text.reduce((a, b) => a + b, 0) / responseTimes.text.length).toFixed(1)
+                : '0';
+            const avgImage = responseTimes.image.length > 0 
+                ? (responseTimes.image.reduce((a, b) => a + b, 0) / responseTimes.image.length).toFixed(1)
+                : '0';
+            const avgTotal = [...responseTimes.text, ...responseTimes.image].length > 0
+                ? ([...responseTimes.text, ...responseTimes.image].reduce((a, b) => a + b, 0) / 
+                   [...responseTimes.text, ...responseTimes.image].length).toFixed(1)
+                : '0';
+            
+            // Distribuição das respostas
+            const easyCount = stats.easy;
+            const mediumCount = stats.medium;
+            const hardCount = stats.hard;
+            const maxCount = Math.max(easyCount, mediumCount, hardCount, 1);
+            
+            // Atualiza UI
+            document.getElementById('session-stats-box').style.display = 'flex';
+            document.getElementById('ss-easy').textContent = stats.easy;
+            document.getElementById('ss-medium').textContent = stats.medium;
+            document.getElementById('ss-hard').textContent = stats.hard;
+            document.getElementById('ss-mastered').textContent = stats.mastered;
+            document.getElementById('ss-problematic').textContent = stats.problematic;
+            document.getElementById('ss-time').textContent = formatTime(sessionSecs);
+            document.getElementById('avg-time-text').textContent = `${avgText}s`;
+            document.getElementById('avg-time-image').textContent = `${avgImage}s`;
+            document.getElementById('avg-time-total').textContent = `${avgTotal}s`;
+            
+            // Barras de distribuição
+            const bars = document.querySelectorAll('.dist-bar');
+            bars[0].style.height = `${(easyCount / maxCount) * 50}px`;
+            bars[0].setAttribute('data-count', easyCount);
+            bars[1].style.height = `${(mediumCount / maxCount) * 50}px`;
+            bars[1].setAttribute('data-count', mediumCount);
+            bars[2].style.height = `${(hardCount / maxCount) * 50}px`;
+            bars[2].setAttribute('data-count', hardCount);
+            
+            renderStudyView();
+        }
+
+        function renderStudyView() {
+            const studyArea = document.getElementById('study-area');
+            const emptyState = document.getElementById('study-empty-state');
+            const setupPanel = document.getElementById('session-setup-panel');
+            
+            if (state.session.active && state.session.cards.length > 0) {
+                studyArea.style.display = 'flex';
+                emptyState.style.display = 'none';
+                setupPanel.style.display = 'none';
+                renderAdvancedStudyView();
+            } else {
+                studyArea.style.display = 'none';
+                emptyState.style.display = state.activeDeckId ? 'block' : 'none';
+                setupPanel.style.display = 'block';
+            }
+        }
+
+        function configureNewSession() {
+            document.getElementById('session-setup-panel').style.display = 'block';
+            document.getElementById('study-area').style.display = 'none';
+            document.getElementById('study-empty-state').style.display = 'none';
+        }
+
+        function openStudyAgainModal() { 
+            document.getElementById('modal-study-again').classList.add('active'); 
+        }
+        
+        function confirmStudyAgain() { 
+            closeModal('modal-study-again'); 
+            if (state.activeDeckId) {
+                startSession(state.activeDeckId, true);
+            }
+        }
+
+        // Função legada para compatibilidade
+        function startSession(deckId, forceAll = false) {
+            state.activeDeckId = deckId; 
+            const today = getTodayString();
+            let validCards = state.cards.filter(c => c.deckId === deckId && (forceAll || c.dueDate <= today));
+            
+            // Aplica priorização
+            validCards = validCards.map(c => ({
+                ...c,
+                priorityScore: calculatePriorityScore(c)
+            })).sort((a, b) => b.priorityScore - a.priorityScore);
+            
+            if (!forceAll) {
+                validCards = validCards.filter(c => c.dueDate <= today);
+            }
+
+            state.session = { 
+                active: true, 
+                cards: validCards, 
+                originalCards: [...validCards],
+                ratings: new Array(validCards.length).fill(null), 
+                currentIndex: 0, 
+                stats: { easy: 0, medium: 0, hard: 0, mastered: 0, problematic: 0 },
+                startTime: Date.now(),
+                lastShowTime: null,
+                responseTimes: { text: [], image: [] }
+            };
+
+            if (validCards.length > 0) startStudyTimer();
+            navigateTo('view-study');
+            document.getElementById('session-setup-panel').style.display = 'none';
+            document.getElementById('study-area').style.display = 'flex';
+            document.getElementById('study-empty-state').style.display = 'none';
+            renderAdvancedStudyView();
+            recordCardShow();
+            
+            if (window.innerWidth <= 768) closeSidebar();
+        }
+
+        /* --- IMAGE OCCLUSION EDITOR --- */
+        let editorImageBase64 = null;
+        let editorOcclusions = [];
+        let isDrawing = false;
+        let startX, startY;
+        let tempBox = null;
+        const workspace = document.getElementById('image-workspace');
+        
+        document.getElementById('cardImageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 800; 
+                    let width = img.width; 
+                    let height = img.height;
+                    if(width > MAX_WIDTH) { 
+                        height *= MAX_WIDTH / width; 
+                        width = MAX_WIDTH; 
+                    }
+                    canvas.width = width; 
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d'); 
+                    ctx.drawImage(img, 0, 0, width, height);
+                    editorImageBase64 = canvas.toDataURL('image/jpeg', 0.7);
+                    
+                    document.getElementById('image-editor-container').style.display = 'flex';
+                    document.getElementById('workspace-img').src = editorImageBase64;
+                    editorOcclusions = [];
+                    drawEditorOcclusions();
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function clearOcclusions() { 
+            editorOcclusions = []; 
+            drawEditorOcclusions(); 
+        }
+
+        function getPointerPos(e) {
+            const rect = workspace.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top, width: rect.width, height: rect.height };
+        }
+
+        function startDraw(e) {
+            if(!editorImageBase64) return;
+            e.preventDefault(); 
+            isDrawing = true;
+            const pos = getPointerPos(e);
+            startX = (pos.x / pos.width) * 100; 
+            startY = (pos.y / pos.height) * 100;
+            tempBox = document.createElement('div');
+            tempBox.className = 'drawing-box';
+            tempBox.style.left = `${startX}%`; 
+            tempBox.style.top = `${startY}%`;
+            workspace.appendChild(tempBox);
+        }
+
+        function moveDraw(e) {
+            if(!isDrawing || !tempBox) return;
+            const pos = getPointerPos(e);
+            let currX = (pos.x / pos.width) * 100; 
+            let currY = (pos.y / pos.height) * 100;
+            currX = Math.max(0, Math.min(100, currX)); 
+            currY = Math.max(0, Math.min(100, currY));
+            const left = Math.min(startX, currX); 
+            const top = Math.min(startY, currY);
+            const width = Math.abs(currX - startX); 
+            const height = Math.abs(currY - startY);
+            
+            tempBox.style.left = `${left}%`; 
+            tempBox.style.top = `${top}%`;
+            tempBox.style.width = `${width}%`; 
+            tempBox.style.height = `${height}%`;
+        }
+
+        function endDraw(e) {
+            if(!isDrawing || !tempBox) return;
+            isDrawing = false;
+            if(parseFloat(tempBox.style.width) > 1 && parseFloat(tempBox.style.height) > 1) {
+                editorOcclusions.push({
+                    left: tempBox.style.left, 
+                    top: tempBox.style.top,
+                    width: tempBox.style.width, 
+                    height: tempBox.style.height,
+                    color: document.getElementById('occlusionColor').value
+                });
+            }
+            tempBox.remove(); 
+            tempBox = null;
+            drawEditorOcclusions();
+        }
+
+        workspace.addEventListener('mousedown', startDraw); 
+        window.addEventListener('mousemove', moveDraw); 
+        window.addEventListener('mouseup', endDraw);
+        workspace.addEventListener('touchstart', startDraw); 
+        window.addEventListener('touchmove', moveDraw); 
+        window.addEventListener('touchend', endDraw);
+
+        function drawEditorOcclusions() {
+            Array.from(workspace.children).forEach(c => { if(c.tagName !== 'IMG') c.remove(); });
+            editorOcclusions.forEach(occ => {
+                const box = document.createElement('div');
+                box.className = 'occlusion-box';
+                box.style.left = occ.left; 
+                box.style.top = occ.top; 
+                box.style.width = occ.width; 
+                box.style.height = occ.height; 
+                box.style.backgroundColor = occ.color;
+                workspace.appendChild(box);
+            });
+        }
+
+        /* --- SUBMIT FORMULÁRIOS --- */
+        document.getElementById('form-folder').addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.folders.push({ id: generateId(), name: document.getElementById('folderName').value.trim() });
+            saveData(); renderSidebarLibrary(); updateSelects(); e.target.reset(); 
+            navigateTo('view-create-deck');
+            showToast("Pasta criada!");
+        });
+
+        document.getElementById('form-deck').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newDeck = { 
+                id: generateId(), 
+                name: document.getElementById('deckName').value.trim(), 
+                folderId: document.getElementById('deckFolder').value || null 
+            };
+            state.decks.push(newDeck);
+            if (!state.activeDeckId) state.activeDeckId = newDeck.id;
+            saveData(); renderSidebarLibrary(); updateSelects(); updateDashboard(); 
+            e.target.reset(); navigateTo('view-create-card');
+            showToast("Deck criado!");
+        });
+
+        document.getElementById('form-card').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const front = document.getElementById('cardFront').value.trim();
+            const back = document.getElementById('cardBack').value.trim();
+            
+            if (!front && !editorImageBase64) { 
+                alert("A frente do cartão precisa de texto ou de uma imagem!"); 
+                return; 
+            }
+
+            state.cards.push({ 
+                id: generateId(), 
+                deckId: document.getElementById('selectDeck').value, 
+                front: front, 
+                back: back,
+                image: editorImageBase64,
+                occlusions: [...editorOcclusions],
+                level: 1, 
+                dueDate: getTodayString(),
+                easeFactor: 2.5,
+                reviewHistory: [],
+                difficultyLevel: 3,
+                lastReviewed: null,
+                reviewCount: 0,
+                interval: 1
+            });
+            saveData(); updateDashboard();
+            
+            document.getElementById('cardFront').value = ''; 
+            document.getElementById('cardBack').value = '';
+            document.getElementById('cardImageInput').value = '';
+            document.getElementById('image-editor-container').style.display = 'none';
+            editorImageBase64 = null; 
+            editorOcclusions = [];
+            
+            document.getElementById('cardFront').focus();
+            showToast("Cartão adicionado!", "plus-circle");
+        });
+
+        /* --- INIT --- */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData(); 
+            renderSidebarLibrary(); 
+            updateSelects(); 
+            updateDashboard(); 
+            navigateTo('view-dashboard');
+            
+            // Adapta os botões de navegação para fechar sidebar no mobile
+            document.querySelectorAll('.nav-item').forEach(b => { 
+                b.addEventListener('click', (e) => { 
+                    if(!e.target.closest('.item-actions') && b.dataset.target) {
+                        handleNavItemClick(e, b.dataset.target);
+                    }
+                }); 
+            });
+            
+            // Fecha sidebar ao redimensionar para desktop
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 768) {
+                    document.getElementById('app-sidebar').classList.remove('collapsed');
+                    document.getElementById('sidebar-overlay').classList.remove('active');
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
